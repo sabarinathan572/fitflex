@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FitFlex - Smart Diet & Fitness</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Slab:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    
+    body { font-family: 'Roboto', sans-serif; background: #f8f9fa; }
+    
+    .hero { background: linear-gradient(90deg,white,pink); padding: 80px 20px; text-align:center; }
+    .card { transition: transform 0.3s, box-shadow 0.3s; border-radius: 15px; }
+    .card:hover { transform: translateY(-6px); box-shadow: 0 8px 25px rgba(0,0,0,0.2); }
+    .section-title { margin-bottom:40px; font-weight:700; font-family:'Roboto Slab', serif; font-size:2.5rem; background:linear-gradient(to right,#198754,#00c851); -webkit-background-clip:text; color:transparent; }
+    img.card-img-top { height:220px; object-fit:cover; border-top-left-radius:15px; border-top-right-radius:15px; }
+    .nutrients { font-size:0.95rem; color:#555; margin-top:10px; }
+    .reason-img { width:35px; height:35px; object-fit:cover; margin-right:10px; border-radius:50%; }
+    button.btn-outline-success:hover, button.btn-outline-primary:hover { opacity:0.85; }
+    h5 { font-size:1.4rem; }
+    .accordion-button { font-weight:500; }
+    .logo-img { width:140px; height:140px; object-fit:cover; border-radius:50%; margin-right:10px; }
+    footer { background:#198754; color:white; padding:40px 0; }
+    footer a { color:white; text-decoration:none; }
+    @media(max-width:768px){ .card-img-top{height:180px;} }
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+
+<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top">
+  <div class="container">
+	
+    <a class="navbar-brand fw-bold text-success d-flex align-items-center" href="#">
+      <img src="https://dynamic.design.com/asset/logo/6860f691-5991-44da-8280-ee0ee1bd00df/logo-search-grid-1x?logoTemplateVersion=2&v=638893710944030000&text=Fitflex&layout=auto&colorpalette=blue" alt="Logo" class="logo-img"> FitFlex
+    </a>
+	
+  </div>
+</nav>
+
+
+<!-- Hero / Selector -->
+<section class="hero">
+  <h1 class="display-5 fw-bold" style="font-family:'Roboto Slab', serif;">Smart Diet & Workout Plans</h1>
+  <p class="lead" style="font-size:1.2rem;">Meal & workout recommendations with nutrients, reasoning & dynamic images.</p>
+  <div class="mt-4">
+    <button class="btn btn-success mx-2" onclick="selectPlan('gain')">Weight Gain</button>
+    <button class="btn btn-success mx-2" onclick="selectPlan('loss')">Weight Loss</button>
+    <button class="btn btn-success mx-2" onclick="selectPlan('meal')">Custom Meal Plan</button>
+  </div>
+</section>
+
+<!-- Meal Plan Section -->
+<section class="container py-5">
+  <h2 class="text-center section-title">Meal Plan by Time</h2>
+  <div class="text-center mb-4">
+    <button class="btn btn-outline-success mx-2" onclick="showMeal('morning')">Morning</button>
+    <button class="btn btn-outline-success mx-2" onclick="showMeal('afternoon')">Afternoon</button>
+    <button class="btn btn-outline-success mx-2" onclick="showMeal('night')">Night</button>
+  </div>
+  <div id="mealResult" class="row g-4"></div>
+</section>
+
+<!-- Workout Section -->
+<section class="container py-5">
+  <h2 class="text-center section-title">Workout Plans</h2>
+  <div class="text-center mb-4">
+    <button class="btn btn-outline-primary mx-2" onclick="showWorkout('gain')">Weight Gain</button>
+    <button class="btn btn-outline-primary mx-2" onclick="showWorkout('loss')">Weight Loss</button>
+  </div>
+  <div id="workoutResult" class="row g-4"></div>
+</section>
+
+<!-- Tools: Daily Calorie Tracker, Calorie Meter & BMI -->
+<section class="container py-5">
+  <h2 class="text-center section-title">Health Tools</h2>
+  <div class="row g-4">
+
+    <!-- Daily Calorie Tracker -->
+    <div class="col-md-12">
+      <div class="mb-4 card p-3">
+        <h5 class="fw-bold text-success mb-3">Daily Calorie Tracker</h5>
+        <p>Total calories for selected plan: <span id="dailyCalories">0</span> kcal</p>
+      </div>
+    </div>
+
+    <!-- Calorie Meter -->
+    <div class="col-md-6">
+      <div class="card h-100 p-3">
+        <h5 class="fw-bold text-success mb-3">Calorie Meter</h5>
+        <div class="mb-3"><label>Food Name</label><input type="text" id="foodName" class="form-control" placeholder="Oats"></div>
+        <div class="mb-3"><label>Amount (grams)</label><input type="number" id="foodAmount" class="form-control" placeholder="100"></div>
+        <button class="btn btn-success mb-2" onclick="addFood()">Add Food</button>
+        <ul id="foodList" class="list-group mb-2"></ul>
+        <h6>Total Calories: <span id="totalCalories">0</span> kcal</h6>
+      </div>
+    </div>
+
+    <!-- BMI Calculator -->
+    <div class="col-md-6">
+      <div class="card h-100 p-3">
+        <h5 class="fw-bold text-success mb-3">BMI Calculator</h5>
+        <div class="mb-3"><label>Height (cm)</label><input type="number" id="height" class="form-control"></div>
+        <div class="mb-3"><label>Weight (kg)</label><input type="number" id="weight" class="form-control"></div>
+        <button class="btn btn-success mb-2" onclick="calculateBMI()">Calculate BMI</button>
+        <h6>BMI: <span id="bmiResult">0</span></h6>
+        <h6 id="bmiCategory">Category: -</h6>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="container text-center">
+    <p>&copy; 2025 FitFlex | All Rights Reserved</p>
+    <p> Ms.Kowsalya & team
+    <p>
+      <a href="#">Home</a> | 
+      <a href="#">Contact</a> | 
+      <a href="#">About</a>
+    </p>
+    <p>Follow us on 
+      <a href="#">Instagram</a>, 
+      <a href="#">Facebook</a>, 
+      <a href="#">Twitter</a>
+    </p>
+  </div>
+</footer>
+
+<script>
+// ======== MEALS DATA ========
+const meals = {
+  morning:[
+    {name:"Oats & Banana", reasons:[{text:"Provides slow-digesting carbs for energy", img:"https://source.unsplash.com/40x40/?oats"}], nutrients:"Carbs 27g, Protein 5g, Fiber 4g"},
+    {name:"Boiled Eggs", reasons:[{text:"Complete protein", img:"https://source.unsplash.com/40x40/?eggs"}], nutrients:"Protein 6g, Fat 5g"},
+    {name:"Greek Yogurt with Nuts", reasons:[{text:"Protein and healthy fats", img:"https://source.unsplash.com/40x40/?yogurt"}], nutrients:"Protein 10g, Fat 7g, Carbs 12g"},
+    {name:"Avocado Toast", reasons:[{text:"Healthy fats & fiber", img:"https://source.unsplash.com/40x40/?avocado"}], nutrients:"Carbs 20g, Fat 10g, Fiber 5g"},
+    {name:"Smoothie Bowl", reasons:[{text:"Vitamins & antioxidants", img:"https://source.unsplash.com/40x40/?smoothie"}], nutrients:"Protein 5g, Carbs 25g, Fiber 6g"},
+    {name:"Chia Seed Pudding", reasons:[{text:"Omega-3 & fiber", img:"https://source.unsplash.com/40x40/?chia"}], nutrients:"Carbs 15g, Protein 6g, Fat 7g"},
+    {name:"Peanut Butter Toast", reasons:[{text:"Protein & healthy fats", img:"https://source.unsplash.com/40x40/?peanut"}], nutrients:"Protein 8g, Fat 12g, Carbs 18g"},
+    {name:"Protein Pancakes", reasons:[{text:"Muscle repair & energy", img:"https://source.unsplash.com/40x40/?pancakes"}], nutrients:"Protein 20g, Carbs 30g, Fat 8g"},
+    {name:"Fruit Salad", reasons:[{text:"Vitamins & hydration", img:"https://source.unsplash.com/40x40/?fruit"}], nutrients:"Carbs 18g, Fiber 4g"},
+    {name:"Cottage Cheese & Berries", reasons:[{text:"High protein & antioxidants", img:"https://source.unsplash.com/40x40/?cottagecheese"}], nutrients:"Protein 14g, Fat 5g, Carbs 10g"}
+  ],
+  afternoon:[
+    {name:"Brown Rice & Veggies", reasons:[{text:"Complex carbs", img:"https://source.unsplash.com/40x40/?rice"}], nutrients:"Carbs 40g, Protein 8g, Fiber 5g"},
+    {name:"Grilled Chicken", reasons:[{text:"Lean protein", img:"https://source.unsplash.com/40x40/?chicken"}], nutrients:"Protein 26g, Fat 3g"},
+    {name:"Quinoa Salad", reasons:[{text:"Complete protein & fiber", img:"https://source.unsplash.com/40x40/?quinoa"}], nutrients:"Protein 8g, Carbs 20g, Fiber 5g"},
+    {name:"Lentil Soup", reasons:[{text:"Plant protein & fiber", img:"https://source.unsplash.com/40x40/?lentils"}], nutrients:"Protein 10g, Carbs 25g, Fiber 8g"},
+    {name:"Tofu Stir Fry", reasons:[{text:"Plant protein & nutrients", img:"https://source.unsplash.com/40x40/?tofu"}], nutrients:"Protein 15g, Carbs 12g, Fat 8g"},
+    {name:"Grilled Fish", reasons:[{text:"Lean protein & omega-3", img:"https://source.unsplash.com/40x40/?fish"}], nutrients:"Protein 25g, Fat 5g"},
+    {name:"Vegetable Wrap", reasons:[{text:"Fiber & vitamins", img:"https://source.unsplash.com/40x40/?wrap"}], nutrients:"Carbs 20g, Protein 6g, Fiber 7g"},
+    {name:"Chickpea Salad", reasons:[{text:"Protein & fiber", img:"https://source.unsplash.com/40x40/?chickpeas"}], nutrients:"Protein 10g, Carbs 15g, Fiber 6g"},
+    {name:"Turkey Sandwich", reasons:[{text:"Lean protein & carbs", img:"https://source.unsplash.com/40x40/?turkey"}], nutrients:"Protein 20g, Carbs 25g, Fat 5g"},
+    {name:"Egg Fried Rice", reasons:[{text:"Protein & carbs", img:"https://source.unsplash.com/40x40/?egg,rice"}], nutrients:"Protein 15g, Carbs 30g, Fat 10g"}
+  ],
+  night:[
+    {name:"Soup & Multigrain Bread", reasons:[{text:"Light & easy to digest", img:""}], nutrients:"Protein 25g, Fat 5g"},
+    {name:"Chicken Salad", reasons:[{text:"High protein, low fat", img:"https://source.unsplash.com/40x40/?salad"}], nutrients:"Protein 22g, Carbs 10g, Fat 5g"},
+    {name:"Tofu Soup", reasons:[{text:"Plant protein, low calories", img:""}], nutrients:"Protein 15g, Carbs 8g, Fat 5g"},
+    {name:"Vegetable Stir Fry", reasons:[{text:"Fiber & vitamins", img:"https://source.unsplash.com/40x40/?vegetables"}], nutrients:"Carbs 20g, Protein 6g"},
+    {name:"Quinoa Bowl", reasons:[{text:"Complete protein & fiber", img:"https://source.unsplash.com/40x40/?quinoa"}], nutrients:"Protein 10g, Carbs 25g, Fiber 5g"},
+    {name:"Greek Yogurt", reasons:[{text:"High protein & probiotics", img:"https://source.unsplash.com/40x40/?yogurt"}], nutrients:"Protein 12g, Fat 5g, Carbs 8g"},
+    {name:"Baked Salmon", reasons:[{text:"Omega-3 & lean protein", img:"https://source.unsplash.com/40x40/?salmon"}], nutrients:"Protein 25g, Fat 7g"},
+    {name:"Miso Soup", reasons:[{text:"Low calorie & vitamins", img:"https://source.unsplash.com/40x40/?miso"}], nutrients:"Protein 6g, Carbs 8g"},
+    {name:"Cottage Cheese & Spinach", reasons:[{text:"High protein & fiber", img:"https://source.unsplash.com/40x40/?cottagecheese"}], nutrients:"Protein 15g, Carbs 5g, Fat 5g"}
+  ]
+};
+
+// ======== WORKOUTS DATA ========
+const workouts={
+  gain:[
+    {name:"Push-ups", calories:"50 kcal/10 min", reasons:["Builds upper body strength"]},
+    {name:"Dumbbell Curls", calories:"70 kcal/10 min", reasons:["Biceps growth"]},
+    {name:"Bench Press", calories:"100 kcal/15 min", reasons:["Chest & shoulder strength"]},
+    {name:"Squats with Weights", calories:"120 kcal/15 min", reasons:["Leg strength"]},
+    {name:"Lunges", calories:"60 kcal/10 min", reasons:["Leg & glute development"]},
+    {name:"Pull-ups", calories:"90 kcal/10 min", reasons:["Back & arm muscles"]},
+    {name:"Deadlifts", calories:"130 kcal/15 min", reasons:["Full body strength"]},
+    {name:"Shoulder Press", calories:"80 kcal/10 min", reasons:["Shoulder growth"]},
+    {name:"Plank", calories:"30 kcal/5 min", reasons:["Core strengthening"]},
+    {name:"Bicep Hammer Curl", calories:"70 kcal/10 min", reasons:["Biceps & forearm"]}
+  ],
+  loss:[
+    {name:"Jump Rope", calories:"120 kcal/10 min", reasons:["High calorie burn"]},
+    {name:"Squats", calories:"80 kcal/10 min", reasons:["Leg tone"]},
+    {name:"Burpees", calories:"130 kcal/10 min", reasons:["Full-body fat burn"]},
+    {name:"Mountain Climbers", calories:"100 kcal/10 min", reasons:["Cardio & core"]},
+    {name:"Running", calories:"150 kcal/10 min", reasons:["High calorie burn"]},
+    {name:"Cycling", calories:"120 kcal/10 min", reasons:["Cardio & leg tone"]},
+    {name:"Plank", calories:"30 kcal/5 min", reasons:["Core strengthening"]},
+    {name:"Jumping Jacks", calories:"80 kcal/10 min", reasons:["Full-body cardio"]},
+    {name:"High Knees", calories:"90 kcal/10 min", reasons:["Cardio & leg tone"]},
+    {name:"Push-ups", calories:"50 kcal/10 min", reasons:["Upper body strength"]}
+  ]
+};
+
+// ===== Calorie DB for selected foods =====
+const calorieDB = {
+  "Oats":150, "Boiled Eggs":155, "Greek Yogurt with Nuts":120, "Avocado Toast":200,
+  "Smoothie Bowl":180, "Chia Seed Pudding":160, "Peanut Butter Toast":210, "Protein Pancakes":250,
+  "Fruit Salad":90, "Cottage Cheese & Berries":140, "Brown Rice & Veggies":220, "Grilled Chicken":165,
+  "Quinoa Salad":180, "Lentil Soup":150, "Tofu Stir Fry":160, "Grilled Fish":200, "Vegetable Wrap":170,
+  "Chickpea Salad":150, "Turkey Sandwich":200, "Egg Fried Rice":220, "Soup & Multigrain Bread":180,
+  "Grilled Fish & Veggies":200, "Chicken Salad":180, "Tofu Soup":150, "Vegetable Stir Fry":160,
+  "Quinoa Bowl":180, "Greek Yogurt":120, "Baked Salmon":210, "Miso Soup":90, "Cottage Cheese & Spinach":140
+};
+
+let totalCalories=0;
+
+// ====== Show Meals ======
+function showMeal(time){
+  const container=document.getElementById("mealResult"); container.innerHTML="";
+  meals[time].forEach(item=>{
+    let reasonHTML="";
+    item.reasons.forEach(r=>{
+      reasonHTML+=`<li class="mb-2"><img src="https://dynamic.design.com/asset/logo/6860f691-5991-44da-8280-ee0ee1bd00df/logo-search-grid-1x?logoTemplateVersion=2&v=638893710944030000&text=Fitflex&layout=auto&colorpalette=blue" class="reason-img">${r.text}</li>`;
+    });
+    container.innerHTML+=`
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100" onclick="addFoodFromCard('${item.name}')">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT6m3jxVXAyKCk6JNW7a1PNxKv18sMYfQZeKA&s" class="card-img-top">
+          <div class="card-body">
+            <h5>${item.name}</h5>
+            <p class="nutrients">${item.nutrients}</p>
+            <ul class="list-unstyled">${reasonHTML}</ul>
+          </div>
+        </div>
+      </div>
+    `;
+  });
+}
+
+// ====== Show Workouts ======
+function showWorkout(type){
+  const container=document.getElementById("workoutResult"); container.innerHTML="";
+  workouts[type].forEach(w=>{
+    let reasonHTML="";
+    w.reasons.forEach(r=>{
+      reasonHTML+=`<li class="mb-2"><img src="https://dynamic.design.com/asset/logo/6860f691-5991-44da-8280-ee0ee1bd00df/logo-search-grid-1x?logoTemplateVersion=2&v=638893710944030000&text=Fitflex&layout=auto&colorpalette=blue" class="reason-img">${r}</li>`;
+    });
+    container.innerHTML+=`
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100">
+          <img src="https://cdn.images.express.co.uk/img/dynamic/126/590x/secondary/Weight-loss-10-calorie-burning-exercises-list-and-pictures-4146886.jpg?r=1656512001540" class="card-img-top">
+          <div class="card-body">
+            <h5>${w.name}</h5>
+            <p class="fw-bold text-success">${w.calories}</p>
+            <ul class="list-unstyled">${reasonHTML}</ul>
+          </div>
+        </div>
+      </div>
+    `;
+  });
+}
+
+// ====== Calorie Meter ======
+function addFood(){
+  const name=document.getElementById("foodName").value.trim();
+  const amount=parseFloat(document.getElementById("foodAmount").value);
+  if(name&&amount&&calorieDB[name]){
+    const calories=(calorieDB[name]/100)*amount; totalCalories+=calories;
+    const li=document.createElement("li"); li.textContent=`${name} - ${amount}g = ${calories.toFixed(1)} kcal`; li.classList.add("list-group-item");
+    document.getElementById("foodList").appendChild(li);
+    document.getElementById("totalCalories").textContent=totalCalories.toFixed(1);
+    document.getElementById("foodName").value=""; document.getElementById("foodAmount").value="";
+  } else{alert("Enter valid food from database and amount.");}
+}
+
+// ====== Add Food from Card Click ======
+function addFoodFromCard(name){
+  if(calorieDB[name]){
+    const calories = calorieDB[name];
+    totalCalories += calories;
+    const li=document.createElement("li"); li.textContent=`${name} - 100g ≈ ${calories} kcal`; li.classList.add("list-group-item");
+    document.getElementById("foodList").appendChild(li);
+    document.getElementById("totalCalories").textContent=totalCalories.toFixed(1);
+  }
+}
+
+// ====== BMI Calculator ======
+function calculateBMI(){
+  const heightCm=parseFloat(document.getElementById("height").value);
+  const weightKg=parseFloat(document.getElementById("weight").value);
+  if(heightCm && weightKg){
+    const bmi=weightKg/(heightCm/100*heightCm/100);
+    document.getElementById("bmiResult").textContent=bmi.toFixed(1);
+    let category="";
+    if(bmi<18.5) category="Underweight";
+    else if(bmi<24.9) category="Normal weight";
+    else if(bmi<29.9) category="Overweight";
+    else category="Obese";
+    document.getElementById("bmiCategory").textContent=`Category: ${category}`;
+  }else{alert("Please enter valid height and weight.");}
+}
+
+// ====== Daily Calorie Tracker ======
+function updateDailyCalories(){
+  let total = 0;
+  ['morning','afternoon','night'].forEach(time=>{
+    meals[time].forEach(food=>{
+      if(calorieDB[food.name]) total += calorieDB[food.name];
+    });
+  });
+  document.getElementById("dailyCalories").textContent = total + " kcal";
+}
+
+// ====== Plan Selector ======
+function selectPlan(type){
+  if(type==='gain'){
+    showMeal('morning'); showMeal('afternoon'); showMeal('night'); showWorkout('gain'); updateDailyCalories();
+  } else if(type==='loss'){
+    showMeal('morning'); showMeal('afternoon'); showMeal('night'); showWorkout('loss'); updateDailyCalories();
+  } else if(type==='meal'){
+    showMeal('morning'); showMeal('afternoon'); showMeal('night'); document.getElementById("dailyCalories").textContent="0 kcal";
+  }
+}
+
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
